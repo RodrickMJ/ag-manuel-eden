@@ -1,0 +1,2320 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>LEGO-GENOPT</title>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Orbitron:wght@700;900&family=Rajdhani:wght@400;600&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --bg2: #111118;
+      --bg3: #1a1a26;
+      --border: #2a2a40;
+      --accent: #e3000b;
+      --accent2: #ffd700;
+      --accent3: #006db7;
+      --txt: #d0d0e8;
+      --txt-dim: #5a5a7a;
+      --txt-bright: #ffffff;
+      --green: #00ff88;
+      --panel-r: 8px;
+      --mono: 'Share Tech Mono', monospace;
+      --display: 'Orbitron', sans-serif;
+      --body: 'Rajdhani', sans-serif;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--txt);
+      font-family: var(--body);
+      font-size: 15px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── Grid de fondo ── */
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(0, 109, 183, .04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 109, 183, .04) 1px, transparent 1px);
+      background-size: 32px 32px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* ══ HEADER ═══════════════════════════════════════════════════════════════════ */
+    header {
+      position: relative;
+      z-index: 10;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 32px;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(90deg, rgba(227, 0, 11, .08), transparent 40%);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .logo-studs {
+      display: grid;
+      grid-template-columns: repeat(4, 10px);
+      gap: 4px;
+    }
+
+    .stud {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      animation: pulse-stud 2s ease-in-out infinite;
+    }
+
+    .stud:nth-child(1) {
+      background: var(--accent);
+      animation-delay: 0s;
+    }
+
+    .stud:nth-child(2) {
+      background: var(--accent2);
+      animation-delay: .2s;
+    }
+
+    .stud:nth-child(3) {
+      background: var(--accent3);
+      animation-delay: .4s;
+    }
+
+    .stud:nth-child(4) {
+      background: #237841;
+      animation-delay: .6s;
+    }
+
+    .stud:nth-child(5) {
+      background: var(--accent2);
+      animation-delay: .1s;
+    }
+
+    .stud:nth-child(6) {
+      background: var(--accent);
+      animation-delay: .3s;
+    }
+
+    .stud:nth-child(7) {
+      background: #237841;
+      animation-delay: .5s;
+    }
+
+    .stud:nth-child(8) {
+      background: var(--accent3);
+      animation-delay: .7s;
+    }
+
+    @keyframes pulse-stud {
+
+      0%,
+      100% {
+        opacity: .4;
+        transform: scale(1);
+      }
+
+      50% {
+        opacity: 1;
+        transform: scale(1.3);
+      }
+    }
+
+    .logo-title {
+      font-family: var(--display);
+      font-size: 22px;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .logo-title span {
+      color: var(--accent);
+    }
+
+    .logo-sub {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--txt-dim);
+      letter-spacing: 2px;
+      margin-top: 2px;
+    }
+
+    .header-badge {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent2);
+      border: 1px solid var(--accent2);
+      padding: 4px 10px;
+      border-radius: 3px;
+      opacity: .7;
+    }
+
+    /* ══ LAYOUT ═══════════════════════════════════════════════════════════════════ */
+    .app {
+      position: relative;
+      z-index: 1;
+      display: grid;
+      grid-template-columns: 320px 1fr;
+      gap: 0;
+      min-height: calc(100vh - 65px);
+    }
+
+    /* ══ SIDEBAR ══════════════════════════════════════════════════════════════════ */
+    .sidebar {
+      background: var(--bg2);
+      border-right: 1px solid var(--border);
+      padding: 24px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      overflow-y: auto;
+    }
+
+    .panel {
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: var(--panel-r);
+      padding: 18px;
+    }
+
+    .panel-title {
+      font-family: var(--display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--txt-dim);
+      text-transform: uppercase;
+      margin-bottom: 16px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .panel-title::before {
+      content: '';
+      display: inline-block;
+      width: 3px;
+      height: 12px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt-dim);
+      letter-spacing: 1px;
+      margin-bottom: 6px;
+    }
+
+    select,
+    input[type=range],
+    input[type=number] {
+      width: 100%;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      color: var(--txt);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 13px;
+    }
+
+    select {
+      padding: 8px 10px;
+      cursor: pointer;
+      appearance: none;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%235a5a7a'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: right 10px center;
+    }
+
+    select:focus {
+      outline: none;
+      border-color: var(--accent3);
+    }
+
+    input[type=number] {
+      padding: 7px 10px;
+    }
+
+    input[type=number]:focus {
+      outline: none;
+      border-color: var(--accent3);
+    }
+
+    .range-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    input[type=range] {
+      flex: 1;
+      height: 4px;
+      padding: 0;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .range-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--accent2);
+      min-width: 42px;
+      text-align: right;
+    }
+
+    /* Botón RUN */
+    .btn-run {
+      width: 100%;
+      padding: 16px;
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      font-family: var(--display);
+      font-size: 14px;
+      font-weight: 700;
+      letter-spacing: 4px;
+      cursor: pointer;
+      position: relative;
+      overflow: hidden;
+      transition: transform .1s, box-shadow .2s;
+    }
+
+    .btn-run::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .15), transparent);
+      transform: translateX(-100%);
+      transition: transform .5s;
+    }
+
+    .btn-run:hover::before {
+      transform: translateX(100%);
+    }
+
+    .btn-run:hover {
+      box-shadow: 0 0 24px rgba(227, 0, 11, .5);
+      transform: translateY(-1px);
+    }
+
+    .btn-run:active {
+      transform: translateY(0);
+    }
+
+    .btn-run:disabled {
+      opacity: .4;
+      cursor: not-allowed;
+      transform: none;
+      box-shadow: none;
+    }
+
+    /* Estado */
+    .status-bar {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt-dim);
+      padding: 8px 12px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      min-height: 36px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--txt-dim);
+      flex-shrink: 0;
+    }
+
+    .status-dot.ok {
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+    }
+
+    .status-dot.error {
+      background: var(--accent);
+    }
+
+    .status-dot.running {
+      background: var(--accent2);
+      animation: blink 0.6s linear infinite;
+    }
+
+    @keyframes blink {
+
+      0%,
+      100% {
+        opacity: 1
+      }
+
+      50% {
+        opacity: .2
+      }
+    }
+
+    /* Pesos de fitness */
+    .fitness-weights {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .fw-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .fw-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt-dim);
+      width: 88px;
+      flex-shrink: 0;
+    }
+
+    .fw-bar-bg {
+      flex: 1;
+      height: 6px;
+      background: var(--bg);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .fw-bar {
+      height: 100%;
+      border-radius: 3px;
+      transition: width .3s;
+    }
+
+    .fw-val {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt);
+      width: 32px;
+      text-align: right;
+    }
+
+    /* ══ MAIN ═════════════════════════════════════════════════════════════════════ */
+    .main {
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+      max-height: calc(100vh - 65px);
+    }
+
+    /* ── Fitness chart ── */
+    .chart-section {
+      padding: 24px 28px 0;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    .section-title {
+      font-family: var(--display);
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: var(--txt-bright);
+      text-transform: uppercase;
+    }
+
+    .section-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt-dim);
+    }
+
+    .chart-wrap {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--panel-r);
+      padding: 16px;
+      height: 220px;
+      position: relative;
+    }
+
+    .chart-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      color: var(--txt-dim);
+      font-family: var(--mono);
+      font-size: 12px;
+    }
+
+    .chart-placeholder svg {
+      opacity: .2;
+    }
+
+    /* ── Top 3 ── */
+    .top3-section {
+      padding: 24px 28px;
+      flex: 1;
+    }
+
+    .top3-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 1200px) {
+      .top3-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .ind-card.rank-1 {
+        grid-column: span 2;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .top3-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .ind-card.rank-1 {
+        grid-column: span 1;
+      }
+    }
+
+    .ind-card {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--panel-r);
+      overflow: hidden;
+      transition: border-color .2s, box-shadow .2s;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .ind-card:hover {
+      border-color: var(--accent3);
+      box-shadow: 0 0 20px rgba(0, 109, 183, .15);
+    }
+
+    .ind-card.rank-1 {
+      border-top: 3px solid var(--accent2);
+    }
+
+    .ind-card.rank-2 {
+      border-top: 3px solid var(--txt-dim);
+    }
+
+    .ind-card.rank-3 {
+      border-top: 3px solid #cd7f32;
+    }
+
+    .ind-header {
+      padding: 12px 14px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .ind-rank {
+      font-family: var(--display);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 2px;
+    }
+
+    .rank-1 .ind-rank {
+      color: var(--accent2);
+    }
+
+    .rank-2 .ind-rank {
+      color: #aaa;
+    }
+
+    .rank-3 .ind-rank {
+      color: #cd7f32;
+    }
+
+    .ind-fitness {
+      font-family: var(--mono);
+      font-size: 18px;
+      color: var(--green);
+    }
+
+    /* Canvas 3D */
+    .canvas-wrap {
+      width: 100%;
+      height: 320px;
+      background: #08080f;
+      position: relative;
+      cursor: grab;
+    }
+
+    .rank-1 .canvas-wrap {
+      height: 480px;
+    }
+
+    .canvas-wrap canvas {
+      display: block;
+      width: 100% !important;
+      height: 100% !important;
+    }
+
+    .canvas-hint {
+      position: absolute;
+      bottom: 6px;
+      right: 8px;
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt-dim);
+      pointer-events: none;
+    }
+
+    /* Controles de instrucciones de armado */
+    .instruction-wrap {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(26, 26, 38, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .instruction-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .step-btn {
+      background: var(--bg);
+      color: var(--txt);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 4px 10px;
+      cursor: pointer;
+      font-family: var(--mono);
+      font-size: 11px;
+      transition: background .15s, border-color .15s, color .15s;
+    }
+
+    .step-btn:hover {
+      background: var(--border);
+      border-color: var(--accent3);
+      color: var(--txt-bright);
+    }
+
+    .step-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--accent2);
+      letter-spacing: 1px;
+    }
+
+    .step-text {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--txt-dim);
+      line-height: 1.4;
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Stats de individuo */
+    .ind-stats {
+      padding: 10px 14px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px 10px;
+    }
+
+    .stat-row {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .stat-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt-dim);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+    }
+
+    .stat-val {
+      font-family: var(--mono);
+      font-size: 13px;
+      color: var(--txt);
+    }
+
+    /* Mini barras de métricas */
+    .metric-bars {
+      padding: 0 14px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .mb-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .mb-label {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt-dim);
+      width: 72px;
+    }
+
+    .mb-bg {
+      flex: 1;
+      height: 4px;
+      background: var(--bg);
+      border-radius: 2px;
+      overflow: hidden;
+    }
+
+    .mb-fill {
+      height: 100%;
+      border-radius: 2px;
+    }
+
+    .mb-val {
+      font-family: var(--mono);
+      font-size: 9px;
+      color: var(--txt);
+      width: 30px;
+      text-align: right;
+    }
+
+    /* Placeholder cards */
+    .card-placeholder {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      gap: 10px;
+      height: 360px;
+      color: var(--txt-dim);
+      font-family: var(--mono);
+      font-size: 11px;
+      text-align: center;
+      padding: 20px;
+      line-height: 1.8;
+    }
+
+    /* Loading overlay */
+    .loading-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 10, 15, .85);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      z-index: 999;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .loading-overlay.active {
+      display: flex;
+    }
+
+    .loader-ring {
+      width: 64px;
+      height: 64px;
+      border: 3px solid var(--border);
+      border-top-color: var(--accent);
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+    }
+
+    @keyframes spin {
+      to {
+        transform: rotate(360deg);
+      }
+    }
+
+    .loader-text {
+      font-family: var(--display);
+      font-size: 13px;
+      letter-spacing: 4px;
+      color: var(--txt);
+      text-transform: uppercase;
+    }
+
+    .loader-gen {
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--txt-dim);
+    }
+
+    /* Dashboard de Salidas y Análisis */
+    .analysis-section {
+      margin-top: 24px;
+      animation: fadeIn 0.4s ease;
+    }
+
+    @keyframes fadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(10px);
+      }
+
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .analysis-container {
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: var(--panel-r);
+      overflow: hidden;
+      box-shadow: 0 4px 30px rgba(0, 0, 0, 0.4);
+    }
+
+    .analysis-tabs {
+      display: flex;
+      background: var(--bg3);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .analysis-tab-btn {
+      flex: 1;
+      padding: 14px 18px;
+      background: transparent;
+      border: none;
+      color: var(--txt-dim);
+      font-family: var(--display);
+      font-size: 11px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background .2s, color .2s, border-color .2s;
+      border-right: 1px solid var(--border);
+      border-bottom: 2px solid transparent;
+    }
+
+    .analysis-tab-btn:last-child {
+      border-right: none;
+    }
+
+    .analysis-tab-btn:hover {
+      background: rgba(255, 255, 255, 0.02);
+      color: var(--txt-bright);
+    }
+
+    .analysis-tab-btn.active {
+      background: var(--bg2);
+      color: var(--green);
+      border-bottom: 2px solid var(--green);
+    }
+
+    .analysis-tab-content {
+      display: none;
+      padding: 24px;
+    }
+
+    .analysis-tab-content.active {
+      display: block;
+    }
+
+    .analysis-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+
+    @media (max-width: 900px) {
+      .analysis-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .analysis-card {
+      background: rgba(26, 26, 38, 0.3);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 20px;
+    }
+
+    .analysis-card h3 {
+      font-family: var(--display);
+      font-size: 12px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--txt-bright);
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+
+    .math-formula {
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 18px;
+      padding: 16px;
+      text-align: center;
+      border-radius: 4px;
+      border: 1px dashed var(--border);
+      margin-bottom: 16px;
+      color: var(--green);
+    }
+
+    .math-explanation {
+      font-family: var(--body);
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--txt-dim);
+    }
+
+    .stat-badge {
+      display: inline-block;
+      margin-top: 16px;
+      padding: 6px 12px;
+      background: rgba(0, 255, 136, 0.08);
+      border: 1px solid var(--green);
+      color: var(--green);
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .stat-badge.invalid {
+      background: rgba(227, 0, 11, 0.08);
+      border: 1px solid var(--accent);
+      color: var(--accent);
+    }
+
+    .detail-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .detail-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-bottom: 1px solid rgba(42, 42, 64, 0.3);
+      padding-bottom: 6px;
+    }
+
+    .detail-row:last-child {
+      border-bottom: none;
+    }
+
+    .detail-row span {
+      color: var(--txt-dim);
+    }
+
+    .detail-row strong {
+      color: var(--txt-bright);
+    }
+
+    .detail-row.highlight {
+      background: rgba(255, 255, 255, 0.02);
+      padding: 10px;
+      border-radius: 4px;
+      border: 1px solid var(--border);
+    }
+
+    .detail-row.highlight span {
+      font-family: var(--display);
+      font-size: 11px;
+      letter-spacing: 1px;
+      color: var(--txt);
+    }
+
+    .detail-row.highlight strong {
+      font-size: 16px;
+    }
+
+    /* Tabla de secuencia constructiva */
+    .sequence-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .sequence-header h3 {
+      font-family: var(--display);
+      font-size: 13px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--txt-bright);
+      margin-bottom: 4px;
+    }
+
+    .sequence-header p {
+      font-family: var(--body);
+      font-size: 13px;
+      color: var(--txt-dim);
+    }
+
+    .sequence-meta {
+      display: flex;
+      gap: 8px;
+    }
+
+    .badge {
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-family: var(--mono);
+      font-size: 10px;
+    }
+
+    .badge.ok {
+      background: rgba(0, 255, 136, 0.08);
+      border: 1px solid var(--green);
+      color: var(--green);
+    }
+
+    .sequence-list-wrap {
+      max-height: 400px;
+      overflow-y: auto;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+    }
+
+    .sequence-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    .sequence-table th,
+    .sequence-table td {
+      padding: 10px 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sequence-table th {
+      background: var(--bg3);
+      color: var(--txt-bright);
+      font-family: var(--display);
+      font-size: 10px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .sequence-table tr:hover td {
+      background: rgba(255, 255, 255, 0.02);
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- ══ HEADER ═══════════════════════════════════════════════════════════════ -->
+  <header>
+    <div class="logo">
+      <div class="logo-studs">
+        <div class="stud"></div>
+        <div class="stud"></div>
+        <div class="stud"></div>
+        <div class="stud"></div>
+        <div class="stud"></div>
+        <div class="stud"></div>
+        <div class="stud"></div>
+        <div class="stud"></div>
+      </div>
+      <div>
+        <div class="logo-title"><span>LEGO</span>-GENOPT</div>
+        <div class="logo-sub">OPTIMIZACIÓN ESTRUCTURAL · ALGORITMOS GENÉTICOS</div>
+      </div>
+    </div>
+    <div class="header-badge">231217 · VÁZQUEZ EDEN</div>
+  </header>
+
+  <!-- ══ APP ══════════════════════════════════════════════════════════════════ -->
+  <div class="app">
+
+    <!-- ── SIDEBAR ─────────────────────────────────────────────────────────── -->
+    <aside class="sidebar">
+
+      <!-- Modelo objetivo -->
+      <div class="panel">
+        <div class="panel-title">Modelo Objetivo</div>
+        <div class="field">
+          <label>MODELO DE REFERENCIA</label>
+          <select id="sel-modelo">
+            <option value="OBJ_TORRE">Torre Alta</option>
+            <option value="OBJ_PUENTE">Puente Horizontal</option>
+            <option value="OBJ_PIRAMIDE">Pirámide Escalonada</option>
+            <option value="OBJ_PERRO">Perro Biónico</option>
+            <option value="OBJ_ARBOL">Árbol Frondoso</option>
+            <option value="OBJ_AVION">Avión Comercial</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>DESCRIPCIÓN</label>
+          <div id="modelo-desc"
+            style="font-family:var(--mono);font-size:11px;color:var(--txt-dim);line-height:1.7;padding:8px;background:var(--bg);border-radius:4px;border:1px solid var(--border)">
+            Construcción vertical, estrecha y alta
+          </div>
+        </div>
+      </div>
+
+      <!-- Parámetros AG -->
+      <div class="panel">
+        <div class="panel-title">Parámetros del AG</div>
+
+        <div class="field">
+          <label>TAMAÑO DE POBLACIÓN</label>
+          <div class="range-row">
+            <input type="range" id="r-poblacion" min="10" max="50" value="20" step="5" />
+            <span class="range-val" id="v-poblacion">20</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>GENERACIONES</label>
+          <div class="range-row">
+            <input type="range" id="r-generaciones" min="5" max="50" value="15" step="5" />
+            <span class="range-val" id="v-generaciones">15</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>TASA DE CRUCE</label>
+          <div class="range-row">
+            <input type="range" id="r-cruce" min="0" max="100" value="80" step="5" />
+            <span class="range-val" id="v-cruce">0.80</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>TASA DE MUTACIÓN</label>
+          <div class="range-row">
+            <input type="range" id="r-mutacion" min="1" max="30" value="5" step="1" />
+            <span class="range-val" id="v-mutacion">0.05</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Pesos fitness -->
+      <div class="panel">
+        <div class="panel-title">Pesos de Aptitud</div>
+        <div class="fitness-weights">
+          <div class="fw-row">
+            <span class="fw-label">Estabilidad</span>
+            <div class="fw-bar-bg">
+              <div class="fw-bar" id="fw-est" style="width:40%;background:var(--green)"></div>
+            </div>
+            <span class="fw-val">40%</span>
+          </div>
+          <div class="fw-row">
+            <span class="fw-label">Estética</span>
+            <div class="fw-bar-bg">
+              <div class="fw-bar" id="fw-est2" style="width:35%;background:var(--accent2)"></div>
+            </div>
+            <span class="fw-val">35%</span>
+          </div>
+          <div class="fw-row">
+            <span class="fw-label">Eficiencia</span>
+            <div class="fw-bar-bg">
+              <div class="fw-bar" id="fw-efi" style="width:25%;background:var(--accent3)"></div>
+            </div>
+            <span class="fw-val">25%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Run -->
+      <button class="btn-run" id="btn-run">▶ &nbsp; EJECUTAR AG</button>
+
+      <div class="status-bar">
+        <div class="status-dot" id="status-dot"></div>
+        <span id="status-txt">Listo para ejecutar</span>
+      </div>
+
+    </aside>
+
+    <!-- ── MAIN ─────────────────────────────────────────────────────────────── -->
+    <main class="main">
+
+      <!-- Gráfica de evolución -->
+      <section class="chart-section">
+        <div class="section-header">
+          <span class="section-title">Evolución del Fitness</span>
+          <span class="section-sub" id="chart-meta">— sin datos —</span>
+        </div>
+        <div class="chart-wrap">
+          <div class="chart-placeholder" id="chart-placeholder">
+            <svg width="40" height="40" viewBox="0 0 40 40" fill="none">
+              <polyline points="2,35 10,20 18,25 26,10 34,15 38,5" stroke="#5a5a7a" stroke-width="2" fill="none" />
+              <circle cx="2" cy="35" r="2" fill="#5a5a7a" />
+              <circle cx="38" cy="5" r="2" fill="#5a5a7a" />
+            </svg>
+            Ejecuta el AG para ver la evolución del fitness
+          </div>
+          <canvas id="fitness-chart" style="display:none"></canvas>
+        </div>
+      </section>
+
+      <!-- Top 3 individuos -->
+      <section class="top3-section">
+        <div class="section-header">
+          <span class="section-title">Top 3 Construcciones</span>
+          <span class="section-sub" id="top3-meta">— sin datos —</span>
+        </div>
+        <div class="top3-grid" id="top3-grid">
+          <div class="ind-card rank-1">
+            <div class="card-placeholder">
+              <div style="font-size:28px;opacity:.3">🏆</div>
+              Ejecuta el AG para ver<br>los mejores individuos
+            </div>
+          </div>
+          <div class="ind-card rank-2">
+            <div class="card-placeholder">
+              <div style="font-size:28px;opacity:.2">🥈</div>
+              &nbsp;
+            </div>
+          </div>
+          <div class="ind-card rank-3">
+            <div class="card-placeholder">
+              <div style="font-size:28px;opacity:.15">🥉</div>
+              &nbsp;
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Dashboard de Salidas Oficiales (LEGO-GENOPT) -->
+      <section class="analysis-section" id="analysis-section" style="display:none; padding: 0 28px 28px;">
+        <div class="section-header">
+          <span class="section-title">📊 Salidas Oficiales (LEGO-GENOPT)</span>
+          <span class="section-sub" id="analysis-title-sub">— Análisis del Modelo Óptimo (Oro) —</span>
+        </div>
+
+        <div class="analysis-container">
+          <!-- Cabecera de Tabs -->
+          <div class="analysis-tabs">
+            <button class="analysis-tab-btn active" id="tab-btn-0" onclick="switchAnalysisTab(0)">1. Estabilidad Física
+              (R)</button>
+            <button class="analysis-tab-btn" id="tab-btn-1" onclick="switchAnalysisTab(1)">2. Estética y Volumen
+              (E)</button>
+            <button class="analysis-tab-btn" id="tab-btn-2" onclick="switchAnalysisTab(2)">3. Secuencia de Ensamblaje
+              (VD 3)</button>
+          </div>
+
+          <!-- Tab 1: Estabilidad -->
+          <div class="analysis-tab-content active" id="tab-content-0">
+            <div class="analysis-grid">
+              <div class="analysis-card">
+                <h3>Fórmula de Aptitud Estructural (R)</h3>
+                <div class="math-formula">
+                  R = 0.5 &middot; Term<sub>1</sub> + 0.5 &middot; Term<sub>2</sub>
+                </div>
+                <p class="math-explanation">
+                  La estabilidad global combina la <strong>Conectividad Física (Term<sub>1</sub>)</strong> y el
+                  <strong>Momento de Volcamiento (Term<sub>2</sub>)</strong> basado en el Centro de Masa horizontal
+                  respecto al Polígono de Soporte.
+                </p>
+                <div class="stat-badge" id="est-valid-badge">✓ Estructura Física: Soportada al Suelo</div>
+              </div>
+
+              <div class="analysis-card">
+                <h3>Valores Obtenidos del Modelo Óptimo</h3>
+                <div class="detail-rows">
+                  <div class="detail-row">
+                    <span>Conectividad de Bloques (Term<sub>1</sub>)</span>
+                    <strong id="val-r-term1">0.00</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Centro de Masa vs Base (Term<sub>2</sub>)</span>
+                    <strong id="val-r-term2">0.00</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Coordenadas del CM (CM<sub>x</sub>, CM<sub>y</sub>)</span>
+                    <strong id="val-r-cm">0.0, 0.0</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Centroide de Base (B<sub>x</sub>, B<sub>y</sub>)</span>
+                    <strong id="val-r-centroid">0.0, 0.0</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Distancia Radial d<sub>CM</sub></span>
+                    <strong id="val-r-dcm">0.00 studs</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Radio Máximo d<sub>max</sub></span>
+                    <strong id="val-r-dmax">0.00 studs</strong>
+                  </div>
+                  <div class="detail-row highlight">
+                    <span>Estabilidad Estructural Final (R)</span>
+                    <strong id="val-r-final" style="color:var(--green)">0.0000</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 2: Estética -->
+          <div class="analysis-tab-content" id="tab-content-1">
+            <div class="analysis-grid">
+              <div class="analysis-card">
+                <h3>Fórmula de Aptitud Estética (E)</h3>
+                <div class="math-formula">
+                  E = 0.5 &middot; Term<sub>1</sub> + 0.5 &middot; Term<sub>2</sub>
+                </div>
+                <p class="math-explanation">
+                  La estética combina la <strong>Simetría Axial (Term<sub>1</sub>)</strong> respecto al plano X = 7.5 y
+                  la <strong>Compactación Espacial (Term<sub>2</sub>)</strong> que mide la densidad del volumen ocupado
+                  por los bloques en su prisma envolvente.
+                </p>
+              </div>
+
+              <div class="analysis-card">
+                <h3>Valores Obtenidos del Modelo Óptimo</h3>
+                <div class="detail-rows">
+                  <div class="detail-row">
+                    <span>Simetría Axial Espejo (Term<sub>1</sub>)</span>
+                    <strong id="val-e-term1">0.00</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Compactación Espacial (Term<sub>2</sub>)</span>
+                    <strong id="val-e-term2">0.00</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Volumen Neto de Bloques (V<sub>piezas</sub>)</span>
+                    <strong id="val-e-vpiezas">0.00</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Volumen Bounding Box (V<sub>caja</sub>)</span>
+                    <strong id="val-e-vcaja">0.00</strong>
+                  </div>
+                  <div class="detail-row">
+                    <span>Dimensiones de la Caja</span>
+                    <strong id="val-e-boxdim">0 x 0 x 0 studs</strong>
+                  </div>
+                  <div class="detail-row" style="border-top: 1px solid rgba(255,255,255,0.05); padding-top: 8px;">
+                    <span style="color:var(--green)">Similitud de Forma (IoU Voxel)</span>
+                    <strong id="val-e-forma" style="color:var(--green)">0.00%</strong>
+                  </div>
+                  <div class="detail-row highlight">
+                    <span>Estética Visual Final (E)</span>
+                    <strong id="val-e-final" style="color:var(--accent2)">0.0000</strong>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tab 3: Secuencia -->
+          <div class="analysis-tab-content" id="tab-content-2">
+            <div class="sequence-header">
+              <div>
+                <h3>Variable de Decisión 3: Secuencia Constructiva</h3>
+                <p>Orden físico de colocación bottom-up validado mediante un Grafo Dirigido Acíclico (DAG) para evitar
+                  piezas flotantes o sin soporte físico real.</p>
+              </div>
+              <div class="sequence-meta">
+                <span class="badge ok">✓ Orden Válido (Z ascendente)</span>
+                <span class="badge ok">✓ Sin Bloques Flotantes</span>
+              </div>
+            </div>
+            <div class="sequence-list-wrap">
+              <table class="sequence-table">
+                <thead>
+                  <tr>
+                    <th>Paso</th>
+                    <th>Pieza LEGO</th>
+                    <th>Dimensiones</th>
+                    <th>Posición (X, Y, Nivel)</th>
+                    <th>Color</th>
+                    <th>Acción</th>
+                  </tr>
+                </thead>
+                <tbody id="sequence-table-body">
+                  <!-- Se poblará dinámicamente -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" id="loading">
+    <div class="loader-ring"></div>
+    <div class="loader-text">Ejecutando AG</div>
+    <div class="loader-gen" id="loader-gen">Inicializando población...</div>
+  </div>
+
+  <script>
+    const API = 'http://localhost:8000';
+
+    // ══ Ranges ════════════════════════════════════════════════════════════════════
+    function bindRange(id, valId, transform) {
+      const r = document.getElementById(id);
+      const v = document.getElementById(valId);
+      r.addEventListener('input', () => { v.textContent = transform(r.value); });
+    }
+    bindRange('r-poblacion', 'v-poblacion', x => x);
+    bindRange('r-generaciones', 'v-generaciones', x => x);
+    bindRange('r-cruce', 'v-cruce', x => (x / 100).toFixed(2));
+    bindRange('r-mutacion', 'v-mutacion', x => (x / 100).toFixed(2));
+
+    // ══ Modelo descripción ════════════════════════════════════════════════════════
+    const MODEL_DESC = {
+      OBJ_TORRE: 'Construcción vertical, estrecha y alta. Objetivo: 120mm, proporción 3.75x.',
+      OBJ_PUENTE: 'Estructura amplia y baja con extensión horizontal. Objetivo: 48mm altura.',
+      OBJ_PIRAMIDE: 'Base ancha y baja que se estrecha. Objetivo: 38.4mm alto, 64mm ancho.',
+      OBJ_PERRO: 'Cuadrúpedo con 4 apoyos aislados, torso abovedado y cuello. Objetivo 38.4mm alto.',
+      OBJ_ARBOL: 'Tronco estrecho sosteniendo follaje masivo en voladizo. Arquitectura de riesgo.',
+      OBJ_AVION: 'Avión con tren de aterrizaje, alas anchas sin apoyo inferior, y aleta de cola.',
+      OBJ_CASTILLO: 'Muros perimetrales huecos al centro y 4 torres altas independientes.',
+      OBJ_COCHE: 'Vehículo ultrabajo con guardabarros suspendidos en voladizo sobre huecos de llantas.',
+      OBJ_MECHA: 'Androide masivo con piernas pesadas, brazos que vuelan lateralmente y cabeza central.',
+      OBJ_BARCO: 'Casco afinado que se expande hacia arriba y mástil escalonado. Geometría piramidal inversa.'
+    };
+    document.getElementById('sel-modelo').addEventListener('change', function () {
+      document.getElementById('modelo-desc').textContent = MODEL_DESC[this.value];
+    });
+
+    // ══ Status helpers ════════════════════════════════════════════════════════════
+    function setStatus(msg, state = 'idle') {
+      document.getElementById('status-txt').textContent = msg;
+      const dot = document.getElementById('status-dot');
+      dot.className = 'status-dot' + (state !== 'idle' ? ' ' + state : '');
+    }
+
+    // ══ Chart.js ══════════════════════════════════════════════════════════════════
+    let fitnessChart = null;
+
+    function renderChart(historial) {
+      document.getElementById('chart-placeholder').style.display = 'none';
+      const canvas = document.getElementById('fitness-chart');
+      canvas.style.display = 'block';
+
+      const labels = historial.map(h => h.generacion);
+      const mejor = historial.map(h => h.mejor !== undefined ? h.mejor : (h.fitness_maximo !== undefined ? h.fitness_maximo : 0));
+      const promedio = historial.map(h => h.promedio !== undefined ? h.promedio : (h.fitness_promedio !== undefined ? h.fitness_promedio : 0));
+      const peor = historial.map(h => h.peor !== undefined ? h.peor : (h.fitness_minimo !== undefined ? h.fitness_minimo : 0));
+
+      if (fitnessChart) fitnessChart.destroy();
+
+      fitnessChart = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Mejor',
+              data: mejor,
+              borderColor: '#00ff88',
+              backgroundColor: 'rgba(0,255,136,.07)',
+              borderWidth: 2,
+              pointRadius: 0,
+              tension: 0.4,
+              fill: true,
+            },
+            {
+              label: 'Promedio',
+              data: promedio,
+              borderColor: '#ffd700',
+              backgroundColor: 'transparent',
+              borderWidth: 1.5,
+              borderDash: [4, 4],
+              pointRadius: 0,
+              tension: 0.4,
+            },
+            {
+              label: 'Peor',
+              data: peor,
+              borderColor: '#e3000b',
+              backgroundColor: 'transparent',
+              borderWidth: 1,
+              borderDash: [2, 4],
+              pointRadius: 0,
+              tension: 0.4,
+            },
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: { duration: 600 },
+          plugins: {
+            legend: {
+              labels: {
+                color: '#5a5a7a',
+                font: { family: "'Share Tech Mono'", size: 11 },
+                boxWidth: 16,
+              }
+            },
+            tooltip: {
+              backgroundColor: '#1a1a26',
+              borderColor: '#2a2a40',
+              borderWidth: 1,
+              titleColor: '#d0d0e8',
+              bodyColor: '#5a5a7a',
+              titleFont: { family: "'Share Tech Mono'" },
+              bodyFont: { family: "'Share Tech Mono'" },
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(42,42,64,.5)' },
+              ticks: { color: '#5a5a7a', font: { family: "'Share Tech Mono'", size: 10 }, maxTicksLimit: 10 }
+            },
+            y: {
+              min: 0, max: 1,
+              grid: { color: 'rgba(42,42,64,.5)' },
+              ticks: { color: '#5a5a7a', font: { family: "'Share Tech Mono'", size: 10 }, stepSize: 0.2 }
+            }
+          }
+        }
+      });
+
+      const last = historial[historial.length - 1];
+      document.getElementById('chart-meta').textContent =
+        `${historial.length} generaciones · mejor final: ${last.mejor.toFixed(4)}`;
+    }
+
+    // ══ Three.js 3D viewer ════════════════════════════════════════════════════════
+    const STUD = 8;   // 1 stud = 8 unidades Three.js (=mm)
+    const SCALE_Y = STUD / 8; // Variable explícita de escala para altura
+    const renderers = [];
+
+    function destroyRenderers() {
+      renderers.forEach(r => { r.dispose(); });
+      renderers.length = 0;
+    }
+
+    function createBeveledBoxGeometry(w, h, d, bevelSize = 0.15) {
+      const radius = Math.min(bevelSize, w / 2 - 0.05, d / 2 - 0.05);
+      const shape = new THREE.Shape();
+      const hW = w / 2 - radius;
+      const hD = d / 2 - radius;
+
+      shape.moveTo(-hW, -hD - radius);
+      shape.quadraticCurveTo(-hW - radius, -hD - radius, -hW - radius, -hD);
+      shape.lineTo(-hW - radius, hD);
+      shape.quadraticCurveTo(-hW - radius, hD + radius, -hW, hD + radius);
+      shape.lineTo(hW, hD + radius);
+      shape.quadraticCurveTo(hW + radius, hD + radius, hW + radius, hD);
+      shape.lineTo(hW + radius, -hD);
+      shape.quadraticCurveTo(hW + radius, -hD - radius, hW, -hD - radius);
+      shape.closePath();
+
+      const settings = {
+        depth: Math.max(0.1, h - radius * 2),
+        bevelEnabled: true,
+        bevelThickness: radius,
+        bevelSize: radius,
+        bevelSegments: 2,
+        steps: 1
+      };
+
+      const geo = new THREE.ExtrudeGeometry(shape, settings);
+      geo.center();
+      geo.rotateX(Math.PI / 2);
+      return geo;
+    }
+
+    function createBeveledCylinderGeometry(r, h, bevelSize = 0.15, segments = 16) {
+      const shape = new THREE.Shape();
+      shape.absarc(0, 0, r - bevelSize, 0, Math.PI * 2, false);
+
+      const settings = {
+        depth: Math.max(0.1, h - bevelSize * 2),
+        bevelEnabled: true,
+        bevelThickness: bevelSize,
+        bevelSize: bevelSize,
+        bevelSegments: 2,
+        steps: 1,
+        curveSegments: segments
+      };
+
+      const geo = new THREE.ExtrudeGeometry(shape, settings);
+      geo.center();
+      geo.rotateX(Math.PI / 2);
+      return geo;
+    }
+
+    function createBeveledHexGeometry(w, h, bevelSize = 0.15) {
+      const r = w / 2;
+      const shape = new THREE.Shape();
+      for (let i = 0; i < 6; i++) {
+        const angle = (i * Math.PI) / 3;
+        const px = (r - bevelSize) * Math.cos(angle);
+        const py = (r - bevelSize) * Math.sin(angle);
+        if (i === 0) shape.moveTo(px, py);
+        else shape.lineTo(px, py);
+      }
+      shape.closePath();
+
+      const settings = {
+        depth: Math.max(0.1, h - bevelSize * 2),
+        bevelEnabled: true,
+        bevelThickness: bevelSize,
+        bevelSize: bevelSize,
+        bevelSegments: 2,
+        steps: 1
+      };
+
+      const geo = new THREE.ExtrudeGeometry(shape, settings);
+      geo.center();
+      geo.rotateX(Math.PI / 2);
+      return geo;
+    }
+
+    function buildScene(container, piezas) {
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x08080f);
+
+      // Soft ambient light
+      scene.add(new THREE.AmbientLight(0xffffff, 0.45));
+
+      // Strong directional key light casting shadows
+      const dir = new THREE.DirectionalLight(0xffffff, 0.85);
+      dir.position.set(150, 300, 150);
+      dir.castShadow = true;
+      dir.shadow.mapSize.width = 2048;
+      dir.shadow.mapSize.height = 2048;
+      dir.shadow.camera.near = 0.5;
+      dir.shadow.camera.far = 800;
+
+      const dCam = 250;
+      dir.shadow.camera.left = -dCam;
+      dir.shadow.camera.right = dCam;
+      dir.shadow.camera.top = dCam;
+      dir.shadow.camera.bottom = -dCam;
+      dir.shadow.bias = -0.0005;
+      scene.add(dir);
+
+      // Cool fill light
+      const dir2 = new THREE.DirectionalLight(0x5599ff, 0.35);
+      dir2.position.set(-150, 150, -150);
+      scene.add(dir2);
+
+      // Baseplate plate receiving shadows (64x64 studs space)
+      const baseplateGeo = new THREE.BoxGeometry(600, 2, 600);
+      const baseplateMat = new THREE.MeshStandardMaterial({
+        color: 0x0c0c14,
+        roughness: 0.45,
+        metalness: 0.1,
+      });
+      const baseplate = new THREE.Mesh(baseplateGeo, baseplateMat);
+      baseplate.position.y = -1.5;
+      baseplate.receiveShadow = true;
+      scene.add(baseplate);
+
+      // Subtle grid
+      const grid = new THREE.GridHelper(512, 64, 0x00ff88, 0x1f1f2e);
+      grid.position.y = -0.49;
+      scene.add(grid);
+
+      // Ordenar piezas por ensamblado (Z primero, luego X, luego Y)
+      const sortedPiezas = piezas ? [...piezas].sort((a, b) => {
+        if (a.z !== b.z) return a.z - b.z;
+        if (a.x !== b.x) return a.x - b.x;
+        return a.y - b.y;
+      }) : [];
+
+      // Calcular centro exacto del Bounding Box de la figura
+      let minX = Infinity, maxX = -Infinity;
+      let minY = Infinity, maxY = -Infinity;
+      let minZ = Infinity, maxZ = -Infinity;
+
+      if (sortedPiezas && sortedPiezas.length) {
+        sortedPiezas.forEach(p => {
+          const p_minX = p.x * STUD;
+          const p_maxX = (p.x + p.ancho_studs) * STUD;
+          const p_minY = p.y * STUD;
+          const p_maxY = (p.y + p.largo_studs) * STUD;
+          const p_minZ = p.z * SCALE_Y;
+          const p_maxZ = (p.z + p.alto_mm) * SCALE_Y;
+
+          if (p_minX < minX) minX = p_minX;
+          if (p_maxX > maxX) maxX = p_maxX;
+          if (p_minY < minY) minY = p_minY;
+          if (p_maxY > maxY) maxY = p_maxY;
+          if (p_minZ < minZ) minZ = p_minZ;
+          if (p_maxZ > maxZ) maxZ = p_maxZ;
+        });
+      } else {
+        minX = 0; maxX = 32 * STUD;
+        minY = 0; maxY = 32 * STUD;
+        minZ = 0; maxZ = 100;
+      }
+
+      const modelCenterX = (minX + maxX) / 2;
+      const modelCenterY = (minY + maxY) / 2;
+      const modelHeight = maxZ - minZ;
+      const modelWidth = Math.max(maxX - minX, maxY - minY);
+
+      const pieceGroups = [];
+
+      // Piezas LEGO
+      if (sortedPiezas && sortedPiezas.length) {
+        sortedPiezas.forEach((p, idx) => {
+          const group = new THREE.Group();
+
+          const w = p.ancho_studs * STUD;
+          const d = p.largo_studs * STUD;
+          const h = p.alto_mm * SCALE_Y;
+          const cx = (p.x * STUD + w / 2) - modelCenterX;
+          const cz = (p.y * STUD + d / 2) - modelCenterY;
+          const cy = p.z * SCALE_Y + h / 2;
+
+          // Cuerpo principal con biselado
+          let geo;
+          let mesh;
+          let isCustomMesh = false;
+
+          if (p.pieza_id.startsWith('WHL_')) {
+            isCustomMesh = true;
+            const wheelGroup = new THREE.Group();
+            // Rubber tire
+            const tireGeo = createBeveledCylinderGeometry(w / 2, d - 0.2, 0.2, 16);
+            tireGeo.rotateZ(Math.PI / 2);
+
+            const tireMat = new THREE.MeshStandardMaterial({
+              color: 0x111111,
+              roughness: 0.85,
+              metalness: 0.05
+            });
+            const tireMesh = new THREE.Mesh(tireGeo, tireMat);
+            tireMesh.castShadow = true;
+            tireMesh.receiveShadow = true;
+            wheelGroup.add(tireMesh);
+
+            // Metallic hubcap
+            const hubGeo = new THREE.CylinderGeometry(w * 0.28, w * 0.28, d + 0.1, 12);
+            hubGeo.rotateZ(Math.PI / 2);
+            const hubMat = new THREE.MeshStandardMaterial({
+              color: 0xc0c0c0,
+              roughness: 0.2,
+              metalness: 0.8
+            });
+            const hubMesh = new THREE.Mesh(hubGeo, hubMat);
+            hubMesh.castShadow = true;
+            hubMesh.receiveShadow = true;
+            wheelGroup.add(hubMesh);
+
+            // Axis pin
+            const pinGeo = new THREE.CylinderGeometry(w * 0.08, w * 0.08, d + 0.3, 8);
+            pinGeo.rotateZ(Math.PI / 2);
+            const pinMat = new THREE.MeshStandardMaterial({
+              color: 0x050505,
+              roughness: 0.5,
+              metalness: 0.1
+            });
+            const pinMesh = new THREE.Mesh(pinGeo, pinMat);
+            wheelGroup.add(pinMesh);
+
+            mesh = wheelGroup;
+            group.add(mesh);
+          } else if (p.pieza_id.startsWith('GLS_')) {
+            isCustomMesh = true;
+            geo = createBeveledBoxGeometry(w, h, d, 0.15);
+            const mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(p.color),
+              roughness: 0.05,
+              metalness: 0.1,
+              transparent: true,
+              opacity: 0.45,
+              transmission: 0.9,
+              ior: 1.5,
+              thickness: 1.0
+            });
+            mesh = new THREE.Mesh(geo, mat);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            group.add(mesh);
+
+            // Edge lines
+            const edges = new THREE.EdgesGeometry(geo);
+            const line = new THREE.LineSegments(edges,
+              new THREE.LineBasicMaterial({ color: 0x5cd6ff, opacity: 0.25, transparent: true }));
+            group.add(line);
+          } else {
+            if (p.pieza_id.startsWith('RND_')) {
+              geo = createBeveledCylinderGeometry(w / 2, h, 0.15, 16);
+            } else if (p.pieza_id.startsWith('HEX_')) {
+              geo = createBeveledHexGeometry(w, h, 0.15);
+              geo.rotateY(Math.PI / 6); // Alinear caras del hexágono
+            } else if (p.pieza_id.startsWith('CON_')) {
+              geo = new THREE.ConeGeometry(w / 2 - 0.15, h - 0.15, 16);
+            } else if (p.pieza_id.startsWith('SLP_')) {
+              const shape = new THREE.Shape();
+              shape.moveTo(-d / 2 + 0.15, -h / 2 + 0.15);
+              shape.lineTo(-d / 2 + 0.15, h / 2 - 0.15);
+              shape.lineTo(d / 2 - 0.15, -h / 2 + 0.15);
+              shape.closePath();
+              geo = new THREE.ExtrudeGeometry(shape, {
+                depth: w - 0.3,
+                bevelEnabled: true,
+                bevelThickness: 0.15,
+                bevelSize: 0.15,
+                bevelSegments: 2,
+                steps: 1
+              });
+              geo.center();
+              geo.rotateY(Math.PI / 2);
+            } else if (p.pieza_id.startsWith('ROM_')) {
+              geo = createBeveledBoxGeometry(w, h, d, 0.15);
+              const matrix = new THREE.Matrix4();
+              matrix.makeShear(0, 0, 0, 0, 0, 0.4);
+              geo.applyMatrix4(matrix);
+            } else {
+              geo = createBeveledBoxGeometry(w, h, d, 0.15);
+            }
+
+            const mat = new THREE.MeshStandardMaterial({
+              color: new THREE.Color(p.color),
+              roughness: 0.18,
+              metalness: 0.05,
+            });
+            mesh = new THREE.Mesh(geo, mat);
+            mesh.position.set(0, 0, 0);
+            mesh.castShadow = true;
+            mesh.receiveShadow = true;
+            group.add(mesh);
+
+            // Borde (edge) extremadamente sutil
+            const edges = new THREE.EdgesGeometry(geo);
+            const line = new THREE.LineSegments(edges,
+              new THREE.LineBasicMaterial({ color: 0x000000, opacity: 0.12, transparent: true }));
+            line.position.copy(mesh.position);
+            group.add(line);
+          }
+
+          // Studs encima
+          if (!p.pieza_id.startsWith('CON_') && !p.pieza_id.startsWith('WHL_')) {
+            const stud_r = 2.0 * SCALE_Y;
+            const stud_h = 1.6 * SCALE_Y;
+            const studGeo = new THREE.CylinderGeometry(stud_r - 0.15, stud_r, stud_h, 12);
+
+            let studMat;
+            if (p.pieza_id.startsWith('GLS_')) {
+              studMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(p.color),
+                roughness: 0.05,
+                metalness: 0.1,
+                transparent: true,
+                opacity: 0.45,
+                transmission: 0.9,
+                ior: 1.5,
+                thickness: 1.0
+              });
+            } else {
+              studMat = new THREE.MeshStandardMaterial({
+                color: new THREE.Color(p.color),
+                roughness: 0.18,
+                metalness: 0.05,
+              });
+            }
+            for (let sx = 0; sx < p.ancho_studs; sx++) {
+              for (let sy = 0; sy < p.largo_studs; sy++) {
+                const stud = new THREE.Mesh(studGeo, studMat);
+                stud.position.set(
+                  (sx * STUD + STUD / 2) - w / 2,
+                  h / 2 + stud_h / 2,
+                  (sy * STUD + STUD / 2) - d / 2
+                );
+                stud.castShadow = true;
+                stud.receiveShadow = true;
+                group.add(stud);
+              }
+            }
+          }
+
+          group.position.set(cx, cy, cz);
+          scene.add(group);
+          pieceGroups.push(group);
+        });
+      }
+
+      // Cámara
+      const w_win = container.clientWidth || 300;
+      const h2 = container.clientHeight || 320;
+      const camera = new THREE.PerspectiveCamera(45, w_win / h2, 0.1, 2000);
+
+      const dist = Math.max(modelHeight, modelWidth) * 1.6 + 80;
+      camera.position.set(dist * 0.85, dist * 0.75, dist * 0.85);
+      const target = new THREE.Vector3(0, modelHeight / 2, 0);
+      camera.lookAt(target);
+
+      // Renderer
+      const renderer = new THREE.WebGLRenderer({ antialias: true });
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(w_win, h2);
+      container.appendChild(renderer.domElement);
+      renderers.push(renderer);
+
+      // Orbit y Pan manual sin restricciones para inspección libre 360°
+      let isDragging = false, isPanning = false, lastX = 0, lastY = 0;
+      let theta = Math.PI / 4, phi = Math.PI / 4, radius = dist;
+
+      function updateCamera() {
+        camera.position.set(
+          target.x + radius * Math.sin(phi) * Math.cos(theta),
+          target.y + radius * Math.cos(phi),
+          target.z + radius * Math.sin(phi) * Math.sin(theta)
+        );
+        camera.lookAt(target);
+      }
+      updateCamera();
+
+      container.addEventListener('contextmenu', e => e.preventDefault());
+      container.addEventListener('mousedown', e => {
+        if (e.button === 2 || e.shiftKey) {
+          isPanning = true;
+        } else {
+          isDragging = true;
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+        container.style.cursor = 'grabbing';
+      });
+      window.addEventListener('mouseup', () => {
+        isDragging = false;
+        isPanning = false;
+        container.style.cursor = 'grab';
+      });
+      window.addEventListener('mousemove', e => {
+        if (!isDragging && !isPanning) return;
+        const dx = e.clientX - lastX;
+        const dy = e.clientY - lastY;
+
+        if (isPanning) {
+          const panSpeed = radius * 0.002;
+          target.x -= dx * panSpeed;
+          target.y += dy * panSpeed;
+        } else if (isDragging) {
+          theta -= dx * 0.01;
+          phi = Math.max(0.01, Math.min(Math.PI - 0.01, phi + dy * 0.01));
+        }
+        lastX = e.clientX;
+        lastY = e.clientY;
+        updateCamera();
+      });
+      container.addEventListener('wheel', e => {
+        radius = Math.max(5, Math.min(1500, radius + e.deltaY * 0.4));
+        updateCamera();
+        e.preventDefault();
+      }, { passive: false });
+
+      // Controlar visibilidad por pasos
+      function setStep(step) {
+        pieceGroups.forEach((group, idx) => {
+          group.visible = (idx < step);
+        });
+      }
+
+      // Loop
+      function animate() {
+        requestAnimationFrame(animate);
+        renderer.render(scene, camera);
+      }
+      animate();
+
+      return {
+        setStep,
+        totalSteps: sortedPiezas.length,
+        sortedPiezas
+      };
+    }
+
+    // ══ Render Top 3 ══════════════════════════════════════════════════════════════
+    const RANKS = ['🥇', '🥈', '🥉'];
+    const RANK_LABELS = ['#1 · ORO', '#2 · PLATA', '#3 · BRONCE'];
+
+    function renderTop3(top3) {
+      destroyRenderers();
+      window.cardControllers = {};
+      const grid = document.getElementById('top3-grid');
+      grid.innerHTML = '';
+
+      // Show the analysis dashboard container
+      document.getElementById('analysis-section').style.display = 'block';
+      window.currentTop3 = top3;
+
+      top3.forEach((ind, i) => {
+        if (!ind) return;
+        const fd = (ind && ind.fitness_detalle) ? ind.fitness_detalle : {};
+
+        const card = document.createElement('div');
+        card.className = `ind-card rank-${i + 1}`;
+        card.id = `ind-card-${i}`;
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', (e) => {
+          // Don't select if they click the instruction wrapper
+          if (e.target.closest('.instruction-wrap')) return;
+          selectIndividualForAnalysis(i);
+        });
+
+        card.innerHTML = `
+      <div class="ind-header">
+        <span class="ind-rank">${RANK_LABELS[i]}</span>
+        <span class="ind-fitness">${(ind.fitness || 0).toFixed(4)}</span>
+      </div>
+      <div class="canvas-wrap" id="c3d-${i}">
+        <span class="canvas-hint">drag · scroll</span>
+      </div>
+      <!-- Manual paso a paso -->
+      <div class="instruction-wrap">
+        <div class="instruction-controls">
+          <button class="step-btn" id="btn-prev-${i}">◀ Anterior</button>
+          <span class="step-label" id="lbl-step-${i}">Paso: Todo</span>
+          <button class="step-btn" id="btn-next-${i}">Siguiente ▶</button>
+        </div>
+        <div class="step-text" id="txt-step-${i}">Cargando modelo...</div>
+      </div>
+      <div class="ind-stats">
+        <div class="stat-row">
+          <span class="stat-label">PIEZAS</span>
+          <span class="stat-val">${ind.num_piezas || ind.total_piezas || 0}</span>
+        </div>
+        <div class="stat-row">
+          <span class="stat-label">ALTURA</span>
+          <span class="stat-val">${(ind.altura_total_mm || 0).toFixed(1)} mm</span>
+        </div>
+      </div>
+      <div class="metric-bars">
+        <div class="mb-row">
+          <span class="mb-label">Estabilidad</span>
+          <div class="mb-bg"><div class="mb-fill" style="width:${((fd.estabilidad || 0) * 100).toFixed(0)}%;background:#00ff88"></div></div>
+          <span class="mb-val">${(fd.estabilidad || 0).toFixed(2)}</span>
+        </div>
+        <div class="mb-row">
+          <span class="mb-label">Estética</span>
+          <div class="mb-bg"><div class="mb-fill" style="width:${((fd.estetica || 0) * 100).toFixed(0)}%;background:#ffd700"></div></div>
+          <span class="mb-val">${(fd.estetica || 0).toFixed(2)}</span>
+        </div>
+        <div class="mb-row">
+          <span class="mb-label">Eficiencia</span>
+          <div class="mb-bg"><div class="mb-fill" style="width:${((fd.eficiencia || 0) * 100).toFixed(0)}%;background:#006db7"></div></div>
+          <span class="mb-val">${(fd.eficiencia || 0).toFixed(2)}</span>
+        </div>
+      </div>
+    `;
+
+        grid.appendChild(card);
+
+        // Montar Three.js después del DOM
+        requestAnimationFrame(() => {
+          const wrap = document.getElementById(`c3d-${i}`);
+          const ctrl = buildScene(wrap, ind.piezas);
+
+          const btnPrev = document.getElementById(`btn-prev-${i}`);
+          const btnNext = document.getElementById(`btn-next-${i}`);
+          const lblStep = document.getElementById(`lbl-step-${i}`);
+          const txtStep = document.getElementById(`txt-step-${i}`);
+
+          let currentStep = ctrl.totalSteps;
+
+          function updateStepUI() {
+            ctrl.setStep(currentStep);
+            if (currentStep === ctrl.totalSteps) {
+              lblStep.textContent = `Paso: Todo (${ctrl.totalSteps})`;
+              txtStep.textContent = `Construcción completa.`;
+            } else if (currentStep === 0) {
+              lblStep.textContent = `Paso: Base (0/${ctrl.totalSteps})`;
+              txtStep.textContent = `Base limpia. Presiona Siguiente para iniciar el armado.`;
+            } else {
+              lblStep.textContent = `Paso: ${currentStep}/${ctrl.totalSteps}`;
+              const p = ctrl.sortedPiezas[currentStep - 1];
+              const dimension = `${p.ancho_studs}x${p.largo_studs}`;
+              let colName = p.pieza_id.split('_').pop() || p.color;
+              colName = colName.charAt(0).toUpperCase() + colName.slice(1).toLowerCase();
+              const nivel = Math.round(p.z / 9.6) + 1;
+              txtStep.innerHTML = `Colocar bloque <strong>${dimension}</strong> <span style="display:inline-block;width:10px;height:10px;background:${p.color};border-radius:20%;margin:0 4px;vertical-align:middle;border:1px solid #555"></span><strong>${colName}</strong> en (${p.x}, ${p.y}) Nivel ${nivel}`;
+            }
+          }
+
+          window.cardControllers[i] = {
+            ctrl,
+            getStep: () => currentStep,
+            setStep: (step) => {
+              currentStep = step;
+              updateStepUI();
+            }
+          };
+
+          btnPrev.addEventListener('click', () => {
+            if (currentStep > 0) {
+              currentStep--;
+              updateStepUI();
+            }
+          });
+
+          btnNext.addEventListener('click', () => {
+            if (currentStep < ctrl.totalSteps) {
+              currentStep++;
+              updateStepUI();
+            }
+          });
+
+          updateStepUI();
+        });
+      });
+
+      if (top3 && top3.length > 0) {
+        const top1 = top3[0];
+        document.getElementById('top3-meta').textContent =
+          `Mejor fitness: ${(top1.fitness || 0).toFixed(4)} · ${top1.num_piezas || top1.total_piezas || 0} piezas · ${(top1.altura_total_mm || 0).toFixed(1)} mm`;
+      }
+
+      // Auto-select Gold (index 0) for analysis
+      setTimeout(() => {
+        selectIndividualForAnalysis(0);
+      }, 100);
+    }
+
+    // ══ Ejecutar AG ═══════════════════════════════════════════════════════════════
+    document.getElementById('btn-run').addEventListener('click', async () => {
+      const btn = document.getElementById('btn-run');
+      btn.disabled = true;
+      setStatus('Conectando con el backend...', 'running');
+
+      const overlay = document.getElementById('loading');
+      const loaderGen = document.getElementById('loader-gen');
+      overlay.classList.add('active');
+
+      const msgs = [
+        'Inicializando población...', 'Evaluando aptitud inicial...',
+        'Selección por torneo...', 'Aplicando cruce de un punto...',
+        'Mutando individuos...', 'Evaluando nueva generación...',
+        'Seleccionando élite...', 'Convergiendo hacia el óptimo...',
+      ];
+      let mi = 0;
+      const msgInterval = setInterval(() => {
+        loaderGen.textContent = msgs[mi % msgs.length];
+        mi++;
+      }, 900);
+
+      const payload = {
+        modelo_id: document.getElementById('sel-modelo').value,
+        tamano_poblacion: parseInt(document.getElementById('r-poblacion').value),
+        generaciones: parseInt(document.getElementById('r-generaciones').value),
+        tasa_cruce: parseInt(document.getElementById('r-cruce').value) / 100,
+        tasa_mutacion: parseInt(document.getElementById('r-mutacion').value) / 100,
+      };
+
+      try {
+        const res = await fetch(`${API}/run`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload),
+        });
+
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const data = await res.json();
+
+        const top3List = data.top3 || data.top_3 || [];
+        const bestFit = data.mejor_fitness !== undefined ? data.mejor_fitness : (data.mejor_resultado ? data.mejor_resultado.fitness : 0);
+        const totalGens = data.generaciones || data.generaciones_ejecutadas || 0;
+
+        renderChart(data.historial_fitness || []);
+        renderTop3(top3List);
+
+        setStatus(`OK · Gen: ${totalGens} · Mejor: ${bestFit.toFixed(4)}`, 'ok');
+      } catch (err) {
+        setStatus(`Error: ${err.message} — ¿Está corriendo el backend?`, 'error');
+      } finally {
+        clearInterval(msgInterval);
+        overlay.classList.remove('active');
+        btn.disabled = false;
+      }
+    });
+
+    // ══ Dashboard Interactivo de Salidas ══════════════════════════════════════════
+    function switchAnalysisTab(idx) {
+      const btns = document.querySelectorAll('.analysis-tab-btn');
+      const contents = document.querySelectorAll('.analysis-tab-content');
+
+      btns.forEach((btn, i) => {
+        if (i === idx) {
+          btn.classList.add('active');
+          contents[i].classList.add('active');
+        } else {
+          btn.classList.remove('active');
+          contents[i].classList.remove('active');
+        }
+      });
+    }
+
+    function selectIndividualForAnalysis(idx) {
+      document.querySelectorAll('.ind-card').forEach((c) => {
+        c.style.border = '';
+        c.style.boxShadow = '';
+      });
+
+      const selectedCard = document.getElementById(`ind-card-${idx}`);
+      if (selectedCard) {
+        selectedCard.style.border = '2px solid var(--green)';
+        selectedCard.style.boxShadow = '0 0 24px rgba(0, 255, 136, 0.25)';
+      }
+
+      const ind = window.currentTop3[idx];
+      const rankNames = ['🥇 ORO', '🥈 PLATA', '🥉 BRONCE'];
+      document.getElementById('analysis-title-sub').textContent = `— Análisis del Modelo Óptimo (${rankNames[idx]}) —`;
+      populateAnalysisDashboard(ind, idx);
+    }
+
+    function populateAnalysisDashboard(ind, idx) {
+      if (!ind) return;
+      const fd = (ind && ind.fitness_detalle) ? ind.fitness_detalle : {};
+      const est_det = fd.estabilidad_detalles || {};
+      const aes_det = fd.estetica_detalles || {};
+      const is_valid = fd.es_valida;
+
+      // 1. Estabilidad
+      document.getElementById('val-r-term1').textContent = est_det.term1 !== undefined ? est_det.term1.toFixed(4) : 'N/A';
+      document.getElementById('val-r-term2').textContent = est_det.term2 !== undefined ? est_det.term2.toFixed(4) : 'N/A';
+      document.getElementById('val-r-cm').textContent = (est_det.CM_x !== undefined && est_det.CM_y !== undefined) ? `${est_det.CM_x.toFixed(2)}, ${est_det.CM_y.toFixed(2)}` : 'N/A';
+      document.getElementById('val-r-centroid').textContent = (est_det.B_x !== undefined && est_det.B_y !== undefined) ? `${est_det.B_x.toFixed(2)}, ${est_det.B_y.toFixed(2)}` : 'N/A';
+      document.getElementById('val-r-dcm').textContent = est_det.d_CM !== undefined ? `${est_det.d_CM.toFixed(4)} studs` : 'N/A';
+      document.getElementById('val-r-dmax').textContent = est_det.d_max !== undefined ? `${est_det.d_max.toFixed(4)} studs` : 'N/A';
+      document.getElementById('val-r-final').textContent = fd.estabilidad !== undefined ? fd.estabilidad.toFixed(4) : 'N/A';
+
+      const badge = document.getElementById('est-valid-badge');
+      if (is_valid) {
+        badge.textContent = '✓ Estructura Física: Soportada al Suelo';
+        badge.className = 'stat-badge';
+      } else {
+        badge.textContent = '⚠️ Estructura Inválida (Piezas Flotantes Detectadas)';
+        badge.className = 'stat-badge invalid';
+      }
+
+      // 2. Estética
+      document.getElementById('val-e-term1').textContent = aes_det.term1 !== undefined ? aes_det.term1.toFixed(4) : 'N/A';
+      document.getElementById('val-e-term2').textContent = aes_det.term2 !== undefined ? aes_det.term2.toFixed(4) : 'N/A';
+      document.getElementById('val-e-vpiezas').textContent = aes_det.v_piezas !== undefined ? aes_det.v_piezas.toFixed(1) : 'N/A';
+      document.getElementById('val-e-vcaja').textContent = aes_det.v_caja !== undefined ? aes_det.v_caja.toFixed(1) : 'N/A';
+
+      if (aes_det.x_min !== undefined) {
+        const width_x = aes_det.x_max - aes_det.x_min;
+        const length_y = aes_det.y_max - aes_det.y_min;
+        const height_z = (aes_det.z_max - aes_det.z_min) / 9.6;
+        document.getElementById('val-e-boxdim').textContent = `${width_x.toFixed(1)} x ${length_y.toFixed(1)} x ${height_z.toFixed(1)} studs`;
+      } else {
+        document.getElementById('val-e-boxdim').textContent = 'N/A';
+      }
+      document.getElementById('val-e-forma').textContent = fd.forma !== undefined ? `${(fd.forma * 100).toFixed(2)}%` : 'N/A';
+      document.getElementById('val-e-final').textContent = fd.estetica !== undefined ? fd.estetica.toFixed(4) : 'N/A';
+
+      // 3. Secuencia de Ensamblaje
+      const tbody = document.getElementById('sequence-table-body');
+      tbody.innerHTML = '';
+
+      const sorted = [...ind.piezas].sort((a, b) => {
+        if (a.z !== b.z) return a.z - b.z;
+        if (a.x !== b.x) return a.x - b.x;
+        return a.y - b.y;
+      });
+
+      sorted.forEach((p, stepIdx) => {
+        const stepNum = stepIdx + 1;
+        const dimension = `${p.ancho_studs}x${p.largo_studs}`;
+        let colName = p.pieza_id.split('_').pop() || p.color;
+        colName = colName.charAt(0).toUpperCase() + colName.slice(1).toLowerCase();
+        const nivel = Math.round(p.z / 9.6) + 1;
+
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+      <td>${stepNum}</td>
+      <td><strong>${p.pieza_id.split('_')[0]}</strong></td>
+      <td>${dimension}</td>
+      <td>(${p.x}, ${p.y}, Nivel ${nivel})</td>
+      <td>
+        <span style="display:inline-block;width:12px;height:12px;background:${p.color};border-radius:20%;margin-right:6px;vertical-align:middle;border:1px solid #555"></span>
+        ${colName}
+      </td>
+      <td>
+        <button class="step-btn" style="padding: 2px 8px;" onclick="viewStepInCard(${idx}, ${stepNum})">👁 Mostrar</button>
+      </td>
+    `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function viewStepInCard(cardIdx, stepNum) {
+      if (window.cardControllers && window.cardControllers[cardIdx]) {
+        window.cardControllers[cardIdx].setStep(stepNum);
+        document.getElementById(`ind-card-${cardIdx}`).scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      }
+    }
+  </script>
+</body>
+
+</html>
