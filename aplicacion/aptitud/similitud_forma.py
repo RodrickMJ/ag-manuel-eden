@@ -1,18 +1,6 @@
-"""
-===============================================================================
-CÁLCULO DE SIMILITUD DE FORMA 3D (VOXEL IOU) - LEGO-GENOPT
-===============================================================================
-Ubicación: aplicacion/aptitud/similitud_forma.py
-Responsabilidad:
-  - Discretización de piezas en vóxeles unitarios (x, y, z).
-  - Cálculo de la Intersección sobre Unión (IoU): S = |V_ind INTERSECCIÓN V_target| / |V_ind UNIÓN V_target|.
-===============================================================================
-"""
-
 TARGET_VOXELS_CACHE = {}
 
 def obtener_voxels(c) -> set:
-    """Discretiza la construcción en vóxeles 3D unitarios (stud x stud x nivel)."""
     if hasattr(c, '_voxels_cache') and c._voxels_cache is not None:
         return c._voxels_cache
     voxels = set()
@@ -29,7 +17,6 @@ def obtener_voxels(c) -> set:
     return voxels
 
 def obtener_target_voxels(modelo_id: str) -> set:
-    """Obtiene y almacena en caché el conjunto de vóxeles objetivo del modelo de referencia."""
     if modelo_id not in TARGET_VOXELS_CACHE:
         from aplicacion.generadores.registro import generar_construccion_obj
         target_const = generar_construccion_obj(modelo_id)
@@ -37,7 +24,6 @@ def obtener_target_voxels(modelo_id: str) -> set:
     return TARGET_VOXELS_CACHE[modelo_id]
 
 def calcular_similitud_forma(c, target_voxels: set) -> float:
-    """Calcula la puntuación de similitud de forma S_voxel IoU [0.0, 1.0]."""
     if not c.piezas or not target_voxels:
         return 0.0
     c_voxels = obtener_voxels(c)
