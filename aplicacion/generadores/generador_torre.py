@@ -44,7 +44,6 @@ def generar_torre(modelo_id: str, modelo: dict) -> Construccion:
     con_1x1_list = [k for k in b1x1 if 'CON' in k]
     con_1x1_b = con_1x1_list[0] if con_1x1_list else std_2x2_b
 
-    # --- TIER 1: Plinto Base Ancho (12x12 studs, z=0..3 -> 4 capas) ---
     for level in range(4):
         z = level * 9.6
         if level % 2 == 0:
@@ -56,13 +55,11 @@ def generar_torre(modelo_id: str, modelo: dict) -> Construccion:
                 for y in (10, 12, 14, 16, 18, 20):
                     c.piezas.append(PiezaColocada(std_2x4_w, x, y, z, 90))
 
-    # --- TIER 2: FUSTE PRINCIPAL VERTICAL DE RASCACIELOS (8x8 studs, z=4..23 -> 20 capas) ---
     for level in range(4, 24):
         z = level * 9.6
         if level % 2 == 0:
             for x in (12, 14, 16, 18):
                 for y in (12, 16):
-                    # Ventanales de cristal translúcido en fachadas exteriores
                     if x in (12, 18) and level % 3 == 0:
                         pid = gls_2x4
                     elif level % 2 == 0:
@@ -81,7 +78,6 @@ def generar_torre(modelo_id: str, modelo: dict) -> Construccion:
                         pid = std_2x4_c
                     c.piezas.append(PiezaColocada(pid, x, y, z, 90))
 
-    # --- TIER 3: Escalonamiento Superior (4x4 studs, z=24..27 -> 4 capas) ---
     for level in range(24, 28):
         z = level * 9.6
         if level % 2 == 0:
@@ -93,17 +89,14 @@ def generar_torre(modelo_id: str, modelo: dict) -> Construccion:
                 pid = gls_2x4 if level % 2 == 0 else std_2x4_b
                 c.piezas.append(PiezaColocada(pid, 14, y, z, 90))
 
-    # --- TIER 4: Cuello de Soporte (2x2 studs, z=28..30 -> 3 capas) ---
     for level in range(28, 31):
         z = level * 9.6
         c.piezas.append(PiezaColocada(std_2x2_w, 15, 15, z, 0))
 
-    # --- TIER 5: 4 Cilindros pequeños en la Aguja (rnd_2x2, z=31..34 -> 4 capas) ---
     for level in range(31, 35):
         z = level * 9.6
         c.piezas.append(PiezaColocada(rnd_2x2_b, 15, 15, z, 0))
 
-    # --- TIER 6: 1 Cono/Triángulo en la Punta (con_1x1, z=35) ---
     c.piezas.append(PiezaColocada(con_1x1_b, 15, 15, 35 * 9.6, 0))
 
     return c

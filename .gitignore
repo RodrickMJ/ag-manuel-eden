@@ -1,20 +1,16 @@
-# Virtual Environments
 .venv/
 venv/
 ENV/
 env/
 
-# Exclude app folder as requested
 app/
 
-# Python cache & bytecode
 __pycache__/
 *.pyc
 *.pyo
 *.pyd
 .pytest_cache/
 
-# OS / Editor files
 .DS_Store
 Thumbs.db
 .vscode/

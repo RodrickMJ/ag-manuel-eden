@@ -31,25 +31,25 @@ def verificar_flotantes_bfs(piezas: list) -> bool:
     for p in piezas:
         key = round(p.z, 1)
         pieces_by_z.setdefault(key, []).append(p)
-        
+
     supported = set()
     queue = []
     base_key = 0.0
     for p in pieces_by_z.get(base_key, []):
         supported.add(p)
         queue.append(p)
-        
+
     while queue:
         curr = queue.pop(0)
         curr_cells = curr.cells_set
-        
+
         next_z_key = round(curr.z + 9.6, 1)
         for p in pieces_by_z.get(next_z_key, []):
             if p not in supported:
                 if curr_cells & p.cells_set:
                     supported.add(p)
                     queue.append(p)
-        
+
         same_z_key = round(curr.z, 1)
         for p in pieces_by_z.get(same_z_key, []):
             if p not in supported:
@@ -63,7 +63,7 @@ def verificar_flotantes_bfs(piezas: list) -> bool:
                 if curr_cells & p.cells_set:
                     supported.add(p)
                     queue.append(p)
-                    
+
     return len(supported) == len(piezas)
 
 def podar_construccion(construccion) -> None:

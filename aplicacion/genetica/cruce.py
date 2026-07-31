@@ -24,7 +24,7 @@ def cruce(padre1: Construccion, padre2: Construccion, modelo_id: str) -> Tuple[C
     z_vals = sorted(list(set([p.z for p in p1 if 0 < p.z < 290.0])))
     if not z_vals:
         return (padre1.clone(), padre2.clone())
-        
+
     corte_z = random.choice(z_vals)
     h1_p = [copy.deepcopy(p) for p in p1 if p.z < corte_z] + [copy.deepcopy(p) for p in p2 if p.z >= corte_z]
     h2_p = [copy.deepcopy(p) for p in p2 if p.z < corte_z] + [copy.deepcopy(p) for p in p1 if p.z >= corte_z]

@@ -36,15 +36,15 @@ def mutar(c: Construccion, modelo_id: str, tasa: float=0.05) -> Construccion:
         return "#ffffff"
 
     if tipo == 'reemplazar' and m.piezas:
-        candidates = [i for i, p in enumerate(m.piezas) 
-                      if not p.pieza_id.startswith('WHL_') 
-                      and not p.pieza_id.startswith('GLS_') 
+        candidates = [i for i, p in enumerate(m.piezas)
+                      if not p.pieza_id.startswith('WHL_')
+                      and not p.pieza_id.startswith('GLS_')
                       and p.z < 290.0]
         if candidates:
             idx = random.choice(candidates)
             p = m.piezas[idx]
             target_color = _random_pref_color()
-            matching_ids = [k for k, v in CATALOG.items() 
+            matching_ids = [k for k, v in CATALOG.items()
                             if v['ancho_studs'] == p.info.get('ancho_studs', 2)
                             and v['largo_studs'] == p.info.get('largo_studs', 4)
                             and v.get('color') == target_color

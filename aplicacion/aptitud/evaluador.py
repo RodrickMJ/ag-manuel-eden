@@ -19,13 +19,13 @@ def evaluar_fitness(c, modelo_id: str) -> float:
     R = calcular_estabilidad(c, modelo_id)
     C = calcular_costo(c, modelo_id)
     E = calcular_estetica(c, modelo_id)
-    
+
     target_voxels = obtener_target_voxels(modelo_id)
     S = calcular_similitud_forma(c, target_voxels)
-    
+
     F = 0.5 * S + 0.25 * R - 0.05 * C + 0.2 * E
     F = max(0.0, F)
-    
+
     c.fitness = round(F, 4)
     c.fitness_detalle = {
         'estabilidad': R,

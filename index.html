@@ -46,7 +46,6 @@
       overflow-x: hidden;
     }
 
-    /* ── Grid de fondo ── */
     body::before {
       content: '';
       position: fixed;
@@ -59,7 +58,6 @@
       z-index: 0;
     }
 
-    /* ══ HEADER ═══════════════════════════════════════════════════════════════════ */
     header {
       position: relative;
       z-index: 10;
@@ -173,7 +171,6 @@
       opacity: .7;
     }
 
-    /* ══ LAYOUT ═══════════════════════════════════════════════════════════════════ */
     .app {
       position: relative;
       z-index: 1;
@@ -183,7 +180,6 @@
       min-height: calc(100vh - 65px);
     }
 
-    /* ══ SIDEBAR ══════════════════════════════════════════════════════════════════ */
     .sidebar {
       background: var(--bg2);
       border-right: 1px solid var(--border);
@@ -299,7 +295,6 @@
       text-align: right;
     }
 
-    /* Botón RUN */
     .btn-run {
       width: 100%;
       padding: 16px;
@@ -346,7 +341,6 @@
       box-shadow: none;
     }
 
-    /* Estado */
     .status-bar {
       font-family: var(--mono);
       font-size: 11px;
@@ -395,7 +389,6 @@
       }
     }
 
-    /* Pesos de fitness */
     .fitness-weights {
       display: flex;
       flex-direction: column;
@@ -438,7 +431,6 @@
       text-align: right;
     }
 
-    /* ══ MAIN ═════════════════════════════════════════════════════════════════════ */
     .main {
       display: flex;
       flex-direction: column;
@@ -446,7 +438,6 @@
       max-height: calc(100vh - 65px);
     }
 
-    /* ── Fitness chart ── */
     .chart-section {
       padding: 24px 28px 0;
     }
@@ -499,7 +490,6 @@
       opacity: .2;
     }
 
-    /* ── Top 3 ── */
     .top3-section {
       padding: 24px 28px;
       flex: 1;
@@ -591,7 +581,6 @@
       color: var(--green);
     }
 
-    /* Canvas 3D */
     .canvas-wrap {
       width: 100%;
       height: 320px;
@@ -620,7 +609,6 @@
       pointer-events: none;
     }
 
-    /* Controles de instrucciones de armado */
     .instruction-wrap {
       padding: 10px 14px;
       border-top: 1px solid var(--border);
@@ -672,7 +660,6 @@
       align-items: center;
     }
 
-    /* Stats de individuo */
     .ind-stats {
       padding: 10px 14px;
       display: grid;
@@ -700,7 +687,6 @@
       color: var(--txt);
     }
 
-    /* Mini barras de métricas */
     .metric-bars {
       padding: 0 14px 12px;
       display: flex;
@@ -742,7 +728,6 @@
       text-align: right;
     }
 
-    /* Placeholder cards */
     .card-placeholder {
       display: flex;
       align-items: center;
@@ -758,7 +743,6 @@
       line-height: 1.8;
     }
 
-    /* Loading overlay */
     .loading-overlay {
       position: fixed;
       inset: 0;
@@ -805,7 +789,6 @@
       color: var(--txt-dim);
     }
 
-    /* Dashboard de Salidas y Análisis */
     .analysis-section {
       margin-top: 24px;
       animation: fadeIn 0.4s ease;
@@ -990,7 +973,6 @@
       font-size: 16px;
     }
 
-    /* Tabla de secuencia constructiva */
     .sequence-header {
       display: flex;
       justify-content: space-between;
@@ -1074,7 +1056,6 @@
 
 <body>
 
-  <!-- ══ HEADER ═══════════════════════════════════════════════════════════════ -->
   <header>
     <div class="logo">
       <div class="logo-studs">
@@ -1095,13 +1076,10 @@
     <div class="header-badge">231217 · VÁZQUEZ EDEN</div>
   </header>
 
-  <!-- ══ APP ══════════════════════════════════════════════════════════════════ -->
   <div class="app">
 
-    <!-- ── SIDEBAR ─────────────────────────────────────────────────────────── -->
     <aside class="sidebar">
 
-      <!-- Modelo objetivo -->
       <div class="panel">
         <div class="panel-title">Modelo Objetivo</div>
         <div class="field">
@@ -1124,7 +1102,6 @@
         </div>
       </div>
 
-      <!-- Parámetros AG -->
       <div class="panel">
         <div class="panel-title">Parámetros del AG</div>
 
@@ -1161,7 +1138,6 @@
         </div>
       </div>
 
-      <!-- Pesos fitness -->
       <div class="panel">
         <div class="panel-title">Pesos de Aptitud</div>
         <div class="fitness-weights">
@@ -1189,7 +1165,6 @@
         </div>
       </div>
 
-      <!-- Run -->
       <button class="btn-run" id="btn-run">▶ &nbsp; EJECUTAR AG</button>
 
       <div class="status-bar">
@@ -1199,10 +1174,8 @@
 
     </aside>
 
-    <!-- ── MAIN ─────────────────────────────────────────────────────────────── -->
     <main class="main">
 
-      <!-- Gráfica de evolución -->
       <section class="chart-section">
         <div class="section-header">
           <span class="section-title">Evolución del Fitness</span>
@@ -1221,7 +1194,6 @@
         </div>
       </section>
 
-      <!-- Top 3 individuos -->
       <section class="top3-section">
         <div class="section-header">
           <span class="section-title">Top 3 Construcciones</span>
@@ -1249,7 +1221,6 @@
         </div>
       </section>
 
-      <!-- Dashboard de Salidas Oficiales (LEGO-GENOPT) -->
       <section class="analysis-section" id="analysis-section" style="display:none; padding: 0 28px 28px;">
         <div class="section-header">
           <span class="section-title">📊 Salidas Oficiales (LEGO-GENOPT)</span>
@@ -1257,7 +1228,7 @@
         </div>
 
         <div class="analysis-container">
-          <!-- Cabecera de Tabs -->
+
           <div class="analysis-tabs">
             <button class="analysis-tab-btn active" id="tab-btn-0" onclick="switchAnalysisTab(0)">1. Estabilidad Física
               (R)</button>
@@ -1267,7 +1238,6 @@
               (VD 3)</button>
           </div>
 
-          <!-- Tab 1: Estabilidad -->
           <div class="analysis-tab-content active" id="tab-content-0">
             <div class="analysis-grid">
               <div class="analysis-card">
@@ -1319,7 +1289,6 @@
             </div>
           </div>
 
-          <!-- Tab 2: Estética -->
           <div class="analysis-tab-content" id="tab-content-1">
             <div class="analysis-grid">
               <div class="analysis-card">
@@ -1370,7 +1339,6 @@
             </div>
           </div>
 
-          <!-- Tab 3: Secuencia -->
           <div class="analysis-tab-content" id="tab-content-2">
             <div class="sequence-header">
               <div>
@@ -1396,7 +1364,7 @@
                   </tr>
                 </thead>
                 <tbody id="sequence-table-body">
-                  <!-- Se poblará dinámicamente -->
+
                 </tbody>
               </table>
             </div>
@@ -1407,7 +1375,6 @@
     </main>
   </div>
 
-  <!-- Loading overlay -->
   <div class="loading-overlay" id="loading">
     <div class="loader-ring"></div>
     <div class="loader-text">Ejecutando AG</div>
@@ -1417,7 +1384,6 @@
   <script>
     const API = 'http://localhost:8000';
 
-    // ══ Ranges ════════════════════════════════════════════════════════════════════
     function bindRange(id, valId, transform) {
       const r = document.getElementById(id);
       const v = document.getElementById(valId);
@@ -1428,7 +1394,6 @@
     bindRange('r-cruce', 'v-cruce', x => (x / 100).toFixed(2));
     bindRange('r-mutacion', 'v-mutacion', x => (x / 100).toFixed(2));
 
-    // ══ Modelo descripción ════════════════════════════════════════════════════════
     const MODEL_DESC = {
       OBJ_TORRE: 'Construcción vertical, estrecha y alta. Objetivo: 120mm, proporción 3.75x.',
       OBJ_PUENTE: 'Estructura amplia y baja con extensión horizontal. Objetivo: 48mm altura.',
@@ -1445,14 +1410,12 @@
       document.getElementById('modelo-desc').textContent = MODEL_DESC[this.value];
     });
 
-    // ══ Status helpers ════════════════════════════════════════════════════════════
     function setStatus(msg, state = 'idle') {
       document.getElementById('status-txt').textContent = msg;
       const dot = document.getElementById('status-dot');
       dot.className = 'status-dot' + (state !== 'idle' ? ' ' + state : '');
     }
 
-    // ══ Chart.js ══════════════════════════════════════════════════════════════════
     let fitnessChart = null;
 
     function renderChart(historial) {
@@ -1465,6 +1428,13 @@
       const promedio = historial.map(h => h.promedio !== undefined ? h.promedio : (h.fitness_promedio !== undefined ? h.fitness_promedio : 0));
       const peor = historial.map(h => h.peor !== undefined ? h.peor : (h.fitness_minimo !== undefined ? h.fitness_minimo : 0));
 
+      const allValues = [...mejor, ...promedio, ...peor].filter(v => typeof v === 'number' && !isNaN(v));
+      const minVal = allValues.length ? Math.min(...allValues) : 0;
+      const maxVal = allValues.length ? Math.max(...allValues) : 1;
+
+      const yMin = Math.max(0, Math.floor((minVal - 0.05) * 10) / 10);
+      const yMax = Math.min(1.0, Math.ceil((maxVal + 0.03) * 10) / 10);
+
       if (fitnessChart) fitnessChart.destroy();
 
       fitnessChart = new Chart(canvas, {
@@ -1473,34 +1443,40 @@
           labels,
           datasets: [
             {
-              label: 'Mejor',
+              label: 'Mejor (Máximo)',
               data: mejor,
               borderColor: '#00ff88',
-              backgroundColor: 'rgba(0,255,136,.07)',
-              borderWidth: 2,
-              pointRadius: 0,
-              tension: 0.4,
+              backgroundColor: 'rgba(0, 255, 136, 0.08)',
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#00ff88',
+              tension: 0.35,
               fill: true,
             },
             {
-              label: 'Promedio',
+              label: 'Promedio Poblacional',
               data: promedio,
               borderColor: '#ffd700',
               backgroundColor: 'transparent',
-              borderWidth: 1.5,
-              borderDash: [4, 4],
-              pointRadius: 0,
-              tension: 0.4,
+              borderWidth: 2.0,
+              borderDash: [6, 4],
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#ffd700',
+              tension: 0.35,
             },
             {
-              label: 'Peor',
+              label: 'Peor (Mínimo)',
               data: peor,
-              borderColor: '#e3000b',
+              borderColor: '#ff3344',
               backgroundColor: 'transparent',
-              borderWidth: 1,
-              borderDash: [2, 4],
-              pointRadius: 0,
-              tension: 0.4,
+              borderWidth: 1.8,
+              borderDash: [3, 3],
+              pointRadius: 3,
+              pointHoverRadius: 6,
+              pointBackgroundColor: '#ff3344',
+              tension: 0.35,
             },
           ]
         },
@@ -1510,31 +1486,46 @@
           animation: { duration: 600 },
           plugins: {
             legend: {
+              position: 'top',
               labels: {
-                color: '#5a5a7a',
+                color: '#d0d0e8',
                 font: { family: "'Share Tech Mono'", size: 11 },
-                boxWidth: 16,
+                boxWidth: 20,
+                padding: 15
               }
             },
             tooltip: {
               backgroundColor: '#1a1a26',
               borderColor: '#2a2a40',
               borderWidth: 1,
-              titleColor: '#d0d0e8',
-              bodyColor: '#5a5a7a',
-              titleFont: { family: "'Share Tech Mono'" },
-              bodyFont: { family: "'Share Tech Mono'" },
+              titleColor: '#ffffff',
+              bodyColor: '#d0d0e8',
+              titleFont: { family: "'Orbitron'", size: 11 },
+              bodyFont: { family: "'Share Tech Mono'", size: 12 },
+              callbacks: {
+                label: function(context) {
+                  return ` ${context.dataset.label}: ${context.parsed.y.toFixed(4)}`;
+                }
+              }
             }
           },
           scales: {
             x: {
+              title: { display: true, text: 'Generaciones', color: '#5a5a7a', font: { family: "'Share Tech Mono'", size: 10 } },
               grid: { color: 'rgba(42,42,64,.5)' },
-              ticks: { color: '#5a5a7a', font: { family: "'Share Tech Mono'", size: 10 }, maxTicksLimit: 10 }
+              ticks: { color: '#5a5a7a', font: { family: "'Share Tech Mono'", size: 10 }, maxTicksLimit: 15 }
             },
             y: {
-              min: 0, max: 1,
+              min: yMin,
+              max: yMax,
+              title: { display: true, text: 'Aptitud / Fitness (0-1)', color: '#5a5a7a', font: { family: "'Share Tech Mono'", size: 10 } },
               grid: { color: 'rgba(42,42,64,.5)' },
-              ticks: { color: '#5a5a7a', font: { family: "'Share Tech Mono'", size: 10 }, stepSize: 0.2 }
+              ticks: {
+                color: '#5a5a7a',
+                font: { family: "'Share Tech Mono'", size: 10 },
+                stepSize: (yMax - yMin) > 0.3 ? 0.05 : 0.02,
+                callback: function(val) { return val.toFixed(2); }
+              }
             }
           }
         }
@@ -1542,12 +1533,11 @@
 
       const last = historial[historial.length - 1];
       document.getElementById('chart-meta').textContent =
-        `${historial.length} generaciones · mejor final: ${last.mejor.toFixed(4)}`;
+        `${historial.length} generaciones · Mejor: ${last.mejor.toFixed(4)} | Promedio: ${last.promedio.toFixed(4)} | Peor: ${last.peor.toFixed(4)}`;
     }
 
-    // ══ Three.js 3D viewer ════════════════════════════════════════════════════════
-    const STUD = 8;   // 1 stud = 8 unidades Three.js (=mm)
-    const SCALE_Y = STUD / 8; // Variable explícita de escala para altura
+    const STUD = 8;
+    const SCALE_Y = STUD / 8;
     const renderers = [];
 
     function destroyRenderers() {
@@ -1637,10 +1627,8 @@
       const scene = new THREE.Scene();
       scene.background = new THREE.Color(0x08080f);
 
-      // Soft ambient light
       scene.add(new THREE.AmbientLight(0xffffff, 0.45));
 
-      // Strong directional key light casting shadows
       const dir = new THREE.DirectionalLight(0xffffff, 0.85);
       dir.position.set(150, 300, 150);
       dir.castShadow = true;
@@ -1657,12 +1645,10 @@
       dir.shadow.bias = -0.0005;
       scene.add(dir);
 
-      // Cool fill light
       const dir2 = new THREE.DirectionalLight(0x5599ff, 0.35);
       dir2.position.set(-150, 150, -150);
       scene.add(dir2);
 
-      // Baseplate plate receiving shadows (64x64 studs space)
       const baseplateGeo = new THREE.BoxGeometry(600, 2, 600);
       const baseplateMat = new THREE.MeshStandardMaterial({
         color: 0x0c0c14,
@@ -1674,19 +1660,16 @@
       baseplate.receiveShadow = true;
       scene.add(baseplate);
 
-      // Subtle grid
       const grid = new THREE.GridHelper(512, 64, 0x00ff88, 0x1f1f2e);
       grid.position.y = -0.49;
       scene.add(grid);
 
-      // Ordenar piezas por ensamblado (Z primero, luego X, luego Y)
       const sortedPiezas = piezas ? [...piezas].sort((a, b) => {
         if (a.z !== b.z) return a.z - b.z;
         if (a.x !== b.x) return a.x - b.x;
         return a.y - b.y;
       }) : [];
 
-      // Calcular centro exacto del Bounding Box de la figura
       let minX = Infinity, maxX = -Infinity;
       let minY = Infinity, maxY = -Infinity;
       let minZ = Infinity, maxZ = -Infinity;
@@ -1720,7 +1703,6 @@
 
       const pieceGroups = [];
 
-      // Piezas LEGO
       if (sortedPiezas && sortedPiezas.length) {
         sortedPiezas.forEach((p, idx) => {
           const group = new THREE.Group();
@@ -1732,7 +1714,6 @@
           const cz = (p.y * STUD + d / 2) - modelCenterY;
           const cy = p.z * SCALE_Y + h / 2;
 
-          // Cuerpo principal con biselado
           let geo;
           let mesh;
           let isCustomMesh = false;
@@ -1740,7 +1721,7 @@
           if (p.pieza_id.startsWith('WHL_')) {
             isCustomMesh = true;
             const wheelGroup = new THREE.Group();
-            // Rubber tire
+
             const tireGeo = createBeveledCylinderGeometry(w / 2, d - 0.2, 0.2, 16);
             tireGeo.rotateZ(Math.PI / 2);
 
@@ -1754,7 +1735,6 @@
             tireMesh.receiveShadow = true;
             wheelGroup.add(tireMesh);
 
-            // Metallic hubcap
             const hubGeo = new THREE.CylinderGeometry(w * 0.28, w * 0.28, d + 0.1, 12);
             hubGeo.rotateZ(Math.PI / 2);
             const hubMat = new THREE.MeshStandardMaterial({
@@ -1767,7 +1747,6 @@
             hubMesh.receiveShadow = true;
             wheelGroup.add(hubMesh);
 
-            // Axis pin
             const pinGeo = new THREE.CylinderGeometry(w * 0.08, w * 0.08, d + 0.3, 8);
             pinGeo.rotateZ(Math.PI / 2);
             const pinMat = new THREE.MeshStandardMaterial({
@@ -1798,7 +1777,6 @@
             mesh.receiveShadow = true;
             group.add(mesh);
 
-            // Edge lines
             const edges = new THREE.EdgesGeometry(geo);
             const line = new THREE.LineSegments(edges,
               new THREE.LineBasicMaterial({ color: 0x5cd6ff, opacity: 0.25, transparent: true }));
@@ -1808,7 +1786,7 @@
               geo = createBeveledCylinderGeometry(w / 2, h, 0.15, 16);
             } else if (p.pieza_id.startsWith('HEX_')) {
               geo = createBeveledHexGeometry(w, h, 0.15);
-              geo.rotateY(Math.PI / 6); // Alinear caras del hexágono
+              geo.rotateY(Math.PI / 6);
             } else if (p.pieza_id.startsWith('CON_')) {
               geo = new THREE.ConeGeometry(w / 2 - 0.15, h - 0.15, 16);
             } else if (p.pieza_id.startsWith('SLP_')) {
@@ -1847,7 +1825,6 @@
             mesh.receiveShadow = true;
             group.add(mesh);
 
-            // Borde (edge) extremadamente sutil
             const edges = new THREE.EdgesGeometry(geo);
             const line = new THREE.LineSegments(edges,
               new THREE.LineBasicMaterial({ color: 0x000000, opacity: 0.12, transparent: true }));
@@ -1855,7 +1832,6 @@
             group.add(line);
           }
 
-          // Studs encima
           if (!p.pieza_id.startsWith('CON_') && !p.pieza_id.startsWith('WHL_')) {
             const stud_r = 2.0 * SCALE_Y;
             const stud_h = 1.6 * SCALE_Y;
@@ -1901,7 +1877,6 @@
         });
       }
 
-      // Cámara
       const w_win = container.clientWidth || 300;
       const h2 = container.clientHeight || 320;
       const camera = new THREE.PerspectiveCamera(45, w_win / h2, 0.1, 2000);
@@ -1911,7 +1886,6 @@
       const target = new THREE.Vector3(0, modelHeight / 2, 0);
       camera.lookAt(target);
 
-      // Renderer
       const renderer = new THREE.WebGLRenderer({ antialias: true });
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -1920,7 +1894,6 @@
       container.appendChild(renderer.domElement);
       renderers.push(renderer);
 
-      // Orbit y Pan manual sin restricciones para inspección libre 360°
       let isDragging = false, isPanning = false, lastX = 0, lastY = 0;
       let theta = Math.PI / 4, phi = Math.PI / 4, radius = dist;
 
@@ -1973,14 +1946,12 @@
         e.preventDefault();
       }, { passive: false });
 
-      // Controlar visibilidad por pasos
       function setStep(step) {
         pieceGroups.forEach((group, idx) => {
           group.visible = (idx < step);
         });
       }
 
-      // Loop
       function animate() {
         requestAnimationFrame(animate);
         renderer.render(scene, camera);
@@ -1994,7 +1965,6 @@
       };
     }
 
-    // ══ Render Top 3 ══════════════════════════════════════════════════════════════
     const RANKS = ['🥇', '🥈', '🥉'];
     const RANK_LABELS = ['#1 · ORO', '#2 · PLATA', '#3 · BRONCE'];
 
@@ -2004,7 +1974,6 @@
       const grid = document.getElementById('top3-grid');
       grid.innerHTML = '';
 
-      // Show the analysis dashboard container
       document.getElementById('analysis-section').style.display = 'block';
       window.currentTop3 = top3;
 
@@ -2017,7 +1986,7 @@
         card.id = `ind-card-${i}`;
         card.style.cursor = 'pointer';
         card.addEventListener('click', (e) => {
-          // Don't select if they click the instruction wrapper
+
           if (e.target.closest('.instruction-wrap')) return;
           selectIndividualForAnalysis(i);
         });
@@ -2030,7 +1999,7 @@
       <div class="canvas-wrap" id="c3d-${i}">
         <span class="canvas-hint">drag · scroll</span>
       </div>
-      <!-- Manual paso a paso -->
+
       <div class="instruction-wrap">
         <div class="instruction-controls">
           <button class="step-btn" id="btn-prev-${i}">◀ Anterior</button>
@@ -2070,7 +2039,6 @@
 
         grid.appendChild(card);
 
-        // Montar Three.js después del DOM
         requestAnimationFrame(() => {
           const wrap = document.getElementById(`c3d-${i}`);
           const ctrl = buildScene(wrap, ind.piezas);
@@ -2134,13 +2102,11 @@
           `Mejor fitness: ${(top1.fitness || 0).toFixed(4)} · ${top1.num_piezas || top1.total_piezas || 0} piezas · ${(top1.altura_total_mm || 0).toFixed(1)} mm`;
       }
 
-      // Auto-select Gold (index 0) for analysis
       setTimeout(() => {
         selectIndividualForAnalysis(0);
       }, 100);
     }
 
-    // ══ Ejecutar AG ═══════════════════════════════════════════════════════════════
     document.getElementById('btn-run').addEventListener('click', async () => {
       const btn = document.getElementById('btn-run');
       btn.disabled = true;
@@ -2197,7 +2163,6 @@
       }
     });
 
-    // ══ Dashboard Interactivo de Salidas ══════════════════════════════════════════
     function switchAnalysisTab(idx) {
       const btns = document.querySelectorAll('.analysis-tab-btn');
       const contents = document.querySelectorAll('.analysis-tab-content');
@@ -2238,7 +2203,6 @@
       const aes_det = fd.estetica_detalles || {};
       const is_valid = fd.es_valida;
 
-      // 1. Estabilidad
       document.getElementById('val-r-term1').textContent = est_det.term1 !== undefined ? est_det.term1.toFixed(4) : 'N/A';
       document.getElementById('val-r-term2').textContent = est_det.term2 !== undefined ? est_det.term2.toFixed(4) : 'N/A';
       document.getElementById('val-r-cm').textContent = (est_det.CM_x !== undefined && est_det.CM_y !== undefined) ? `${est_det.CM_x.toFixed(2)}, ${est_det.CM_y.toFixed(2)}` : 'N/A';
@@ -2256,7 +2220,6 @@
         badge.className = 'stat-badge invalid';
       }
 
-      // 2. Estética
       document.getElementById('val-e-term1').textContent = aes_det.term1 !== undefined ? aes_det.term1.toFixed(4) : 'N/A';
       document.getElementById('val-e-term2').textContent = aes_det.term2 !== undefined ? aes_det.term2.toFixed(4) : 'N/A';
       document.getElementById('val-e-vpiezas').textContent = aes_det.v_piezas !== undefined ? aes_det.v_piezas.toFixed(1) : 'N/A';
@@ -2273,7 +2236,6 @@
       document.getElementById('val-e-forma').textContent = fd.forma !== undefined ? `${(fd.forma * 100).toFixed(2)}%` : 'N/A';
       document.getElementById('val-e-final').textContent = fd.estetica !== undefined ? fd.estetica.toFixed(4) : 'N/A';
 
-      // 3. Secuencia de Ensamblaje
       const tbody = document.getElementById('sequence-table-body');
       tbody.innerHTML = '';
 
